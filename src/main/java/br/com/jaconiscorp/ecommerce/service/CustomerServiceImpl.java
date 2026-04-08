@@ -2,9 +2,9 @@ package br.com.jaconiscorp.ecommerce.service;
 
 import br.com.jaconiscorp.ecommerce.dao.CustomerDao;
 import br.com.jaconiscorp.ecommerce.model.Customer;
+import br.com.jaconiscorp.ecommerce.model.Department;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -70,13 +70,46 @@ public class CustomerServiceImpl implements ICustomerService{
     }
 
     @Override
-    public Customer update(Integer id, Customer updateDepartment) {
-        return null;
+    public Customer update(UUID id, Customer updateCustomer) {
+        Customer existingCustomer = dao.findById(id).orElse(null);
+
+        if(existingCustomer == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhum cliente encontrado");
+        }
+
+        if(updateCustomer.getName() != null){
+            existingCustomer.setName(updateCustomer.getName());
+        }
+
+        if(updateCustomer.getEmail() != null){
+            existingCustomer.setEmail(updateCustomer.getEmail());
+        }
+
+        if(updateCustomer.getPassword() != null){
+            existingCustomer.setPassword(updateCustomer.getPassword());
+        }
+
+        if(updateCustomer.getDocument() != null){
+            existingCustomer.setDocument(updateCustomer.getDocument());
+        }
+
+        return dao.save(existingCustomer);
     }
 
     @Override
-    public String deleteById(Integer id) {
-        return "";
+    public String deleteById(UUID id) {
+        Customer existingCustomer = dao.findById(id).orElse(null);
+
+        if (existingCustomer == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Departamento não encontrado"
+            );
+        }
+
+        dao.deleteById(id);
+
+        return "Cliente " + existingCustomer.getName() + " deletado com sucesso";
     }
 
 }

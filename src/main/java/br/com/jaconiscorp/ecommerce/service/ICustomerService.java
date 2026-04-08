@@ -9,6 +9,6 @@ public interface ICustomerService {
     public ArrayList<Customer> getAll();
     public Customer getById(UUID id);
     public Customer create(Customer createNewCustomer);
-    public Customer update(Integer id, Customer updateDepartment);
-    public String deleteById(Integer id);
+    public Customer update(UUID id, Customer updateDepartment);
+    public String deleteById(UUID id);
 }

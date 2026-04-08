@@ -27,4 +27,13 @@ public class CustomerController {
         return service.create(customer);
     }
 
+    @PutMapping("/{id}")
+    public Customer update(
+            @PathVariable UUID id,
+            @RequestBody Customer customer){
+        return service.update(id, customer);
+    }
+
+    @DeleteMapping("/{id}")
+    public String deleteByiD(@PathVariable UUID id){ return  service.deleteById(id);}
 }
