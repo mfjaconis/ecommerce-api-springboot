@@ -20,6 +20,9 @@ public class DepartmentController {
         return service.getAll();
     }
 
+    @GetMapping("/{id}")
+    public  Department getById(@PathVariable Integer id){ return service.getById(id);}
+
     @PostMapping()
     public Department create(@RequestBody Department department){
         return service.create(department);

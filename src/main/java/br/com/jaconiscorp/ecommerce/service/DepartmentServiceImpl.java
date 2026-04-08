@@ -22,7 +22,13 @@ public class DepartmentServiceImpl implements IDepartmentService {
 
     @Override
     public Department getById(Integer id) {
-        return null;
+        Department existingDepartment = dao.findById(id).orElse(null);
+
+                if(existingDepartment == null){
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhum departamento encontrado");
+                }
+
+        return existingDepartment;
     }
 
     @Override
@@ -61,7 +67,7 @@ public class DepartmentServiceImpl implements IDepartmentService {
         Optional<Department> departmentExist = dao.findByName(updateDepartment.getName());
 
         if(existingDepartment == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Departamento não encontrado");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhum departamento encontrado");
         }
 
         if(departmentExist.isPresent()){
