@@ -103,7 +103,7 @@ public class CustomerServiceImpl implements ICustomerService{
         if (existingCustomer == null) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "Departamento não encontrado"
+                    "Cliente não encontrado"
             );
         }
 

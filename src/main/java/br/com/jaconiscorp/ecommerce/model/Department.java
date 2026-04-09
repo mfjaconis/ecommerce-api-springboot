@@ -1,7 +1,11 @@
 package br.com.jaconiscorp.ecommerce.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
+
+import java.util.List;
 
 @Entity                                                     // Indica que e armazenavel no banco
 @Table(name = "department")                                 // Torno explicito o nome da tabela
@@ -19,6 +23,17 @@ public class Department {
     @Column(name="description", nullable = true, columnDefinition = "TEXT")
     private String description;
 
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)                   //Listagem de um para muitos
+    @JsonIgnoreProperties("department")
+    private List<Product> listProducts;
+
+    public List<Product> getListProducts() {
+        return listProducts;
+    }
+
+    public void setListProducts(List<Product> listProducts) {
+        this.listProducts = listProducts;
+    }
 
     public Integer getId() {
         return id;
@@ -43,4 +58,6 @@ public class Department {
     public void setDescription(String description) {
         this.description = description;
     }
+
+
 }
