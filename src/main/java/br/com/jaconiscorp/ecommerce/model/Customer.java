@@ -1,5 +1,6 @@
 package br.com.jaconiscorp.ecommerce.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -9,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name="customer")
-@JsonPropertyOrder({"id","name","email","password","document"} )
+@JsonPropertyOrder({"id","name","email","document"} )
 public class Customer {
 
 
@@ -25,7 +26,9 @@ public class Customer {
     @Column(name="email", length = 70, nullable = false, unique = true)
     private String email;
 
-    @Column(name="password", length = 20, nullable = false)
+    /** Aceita senha no request; nunca serializa na resposta JSON. Hash BCrypt ~60 chars. */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(name="password", length = 60, nullable = false)
     private String password;
 
     @Column(name="document", length = 60, nullable = false, unique = true)

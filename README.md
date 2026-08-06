@@ -17,6 +17,7 @@ API REST de **estudo** para um e-commerce backend: CRUD de clientes, departament
 | Spring Data JPA / Hibernate | Persistência |
 | MySQL | Banco relacional |
 | Maven Wrapper (`mvnw`) | Build e execução |
+| spring-security-crypto | Hash BCrypt de senhas |
 
 ---
 
@@ -105,9 +106,38 @@ Base URL: `http://localhost:8080`
 |---|---|---|
 | `GET` | `/customer` | Lista clientes |
 | `GET` | `/customer/{id}` | Busca por UUID |
-| `POST` | `/customer` | Cria cliente |
-| `PUT` | `/customer/{id}` | Atualiza cliente |
+| `POST` | `/customer` | Cria cliente (senha em texto no body → gravada com BCrypt) |
+| `PUT` | `/customer/{id}` | Atualiza cliente (senha opcional; se enviada, é re-hasheada) |
 | `DELETE` | `/customer/{id}` | Remove cliente |
+
+> A senha é **write-only**: aceita no `POST`/`PUT`, mas **não aparece** nas respostas `GET`.
+
+#### Exemplo — criar cliente
+
+```http
+POST /customer
+Content-Type: application/json
+
+{
+  "name": "Ana Silva",
+  "email": "ana@email.com",
+  "password": "senhaSegura123",
+  "document": "12345678900"
+}
+```
+
+Resposta (sem `password`):
+
+```json
+{
+  "id": "…",
+  "name": "Ana Silva",
+  "email": "ana@email.com",
+  "document": "12345678900"
+}
+```
+
+> Se a coluna `customer.password` no MySQL ainda for `VARCHAR(20)`, altere para `VARCHAR(60)` — o hash BCrypt precisa desse tamanho.
 
 ### Departamentos — `/departamentos`
 
@@ -163,14 +193,14 @@ Content-Type: application/json
 - Validação básica nos services (`400` / `404`)
 - Relacionamentos JPA
 - Credenciais via variáveis de ambiente
+- Senha com hash **BCrypt** e **nunca retornada** no JSON (`WRITE_ONLY`)
 
 ## O que ainda não tem (próximos passos)
 
-- [ ] Hash de senha (BCrypt) e não expor `password` na resposta
 - [ ] Entidade de item de pedido (`OrderedItem`) + cálculo de totais / estoque
 - [ ] DTOs, Bean Validation e `@ControllerAdvice`
 - [ ] Rotas padronizadas (tudo EN ou tudo PT)
-- [ ] Autenticação JWT / Spring Security
+- [ ] Autenticação JWT / Spring Security (login)
 - [ ] Testes de service e controller (além de `contextLoads`)
 - [ ] Migrações (Flyway/Liquibase) e alinhamento total SQL ↔ JPA
 - [ ] Docker Compose / OpenAPI (Swagger)
@@ -182,9 +212,9 @@ Content-Type: application/json
 Use uma narrativa honesta — estudo com CRUD e camadas, não “plataforma completa”:
 
 > Backend Java | API REST de e-commerce em Spring Boot (projeto de estudo)  
-> Camadas Controller / Service / DAO, JPA e MySQL, com CRUD de clientes, departamentos, produtos e pedidos.  
+> Camadas Controller / Service / DAO, JPA e MySQL, com CRUD, validação básica e hash BCrypt de senha (sem exposição na API).  
 > Repo: https://github.com/mfjaconis/ecommerce-api-springboot  
-> Próximo: hash de senha, itens de pedido e testes.
+> Próximo: itens de pedido, autenticação JWT e testes.
 
 ---
 

@@ -2,9 +2,9 @@ package br.com.jaconiscorp.ecommerce.service;
 
 import br.com.jaconiscorp.ecommerce.dao.CustomerDao;
 import br.com.jaconiscorp.ecommerce.model.Customer;
-import br.com.jaconiscorp.ecommerce.model.Department;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -15,6 +15,9 @@ import java.util.UUID;
 public class CustomerServiceImpl implements ICustomerService{
     @Autowired
     private CustomerDao dao;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public ArrayList<Customer> getAll() {
@@ -65,6 +68,7 @@ public class CustomerServiceImpl implements ICustomerService{
             );
         }
 
+        createNewCustomer.setPassword(passwordEncoder.encode(createNewCustomer.getPassword()));
 
         return dao.save(createNewCustomer);
     }
@@ -85,8 +89,8 @@ public class CustomerServiceImpl implements ICustomerService{
             existingCustomer.setEmail(updateCustomer.getEmail());
         }
 
-        if(updateCustomer.getPassword() != null){
-            existingCustomer.setPassword(updateCustomer.getPassword());
+        if(updateCustomer.getPassword() != null && !updateCustomer.getPassword().isBlank()){
+            existingCustomer.setPassword(passwordEncoder.encode(updateCustomer.getPassword()));
         }
 
         if(updateCustomer.getDocument() != null){
