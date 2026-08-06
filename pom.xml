@@ -11,9 +11,9 @@
 	<groupId>br.com.jaconiscorp</groupId>
 	<artifactId>ecommerce</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
+	<name>ecommerce-api-springboot</name>
+	<description>API REST de estudo para e-commerce com Spring Boot, JPA e MySQL — CRUD de clientes, departamentos, produtos e pedidos.</description>
+	<url>https://github.com/mfjaconis/ecommerce-api-springboot</url>
 	<licenses>
 		<license/>
 	</licenses>
