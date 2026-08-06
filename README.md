@@ -36,9 +36,9 @@ Controller  →  Service (interface + impl)  →  DAO (Spring Data JPA)  →  My
 | Controller | `controller` | Endpoints REST |
 | Service | `service` | Regras de negócio e validação (ex.: 400/404) |
 | DAO | `dao` | Acesso a dados (`JpaRepository`) |
-| Model | `model` | Entidades JPA (`Customer`, `Department`, `Product`, `Orders`) |
+| Model | `model` | Entidades JPA (`Customer`, `Department`, `Product`, `Orders`, `OrderedItem`) |
 
-**Relacionamentos:** `Product` → `Department` · `Orders` → `Customer`
+**Relacionamentos:** `Product` → `Department` · `Orders` → `Customer` · `OrderedItem` → `Orders` + `Product`
 
 ---
 
@@ -163,11 +163,21 @@ Resposta (sem `password`):
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `GET` | `/pedidos` | Lista pedidos |
+| `GET` | `/pedidos` | Lista pedidos (com itens) |
 | `GET` | `/pedidos/{id}` | Busca por id |
-| `POST` | `/pedidos` | Cria pedido (vincula `customer`) |
-| `PUT` | `/pedidos/{id}` | Atualiza pedido |
-| `DELETE` | `/pedidos/{id}` | Remove pedido |
+| `POST` | `/pedidos` | Cria pedido **com itens** (calcula totais e baixa estoque) |
+| `PUT` | `/pedidos/{id}` | Atualiza status / data / desconto (recalcula `netValue`) |
+| `DELETE` | `/pedidos/{id}` | Remove pedido e **devolve** o estoque dos itens |
+
+#### Regras ao criar pedido
+
+1. Cliente (`customer.id`) deve existir  
+2. Lista `items` obrigatória (ao menos 1 item)  
+3. Cada item: `product.id` + `amount` > 0  
+4. Produto deve existir e ter estoque suficiente  
+5. `unitPrice` / `finalPrice` vêm do preço do produto (`price * amount`)  
+6. `grossValue` = soma dos itens · `netValue` = gross − discount  
+7. Estoque do produto é decrementado na mesma transação  
 
 #### Exemplo — criar produto
 
@@ -185,11 +195,34 @@ Content-Type: application/json
 }
 ```
 
+#### Exemplo — criar pedido com itens
+
+```http
+POST /pedidos
+Content-Type: application/json
+
+{
+  "status": "NOVO",
+  "discount": 50.0,
+  "customer": { "id": "uuid-do-cliente" },
+  "items": [
+    { "product": { "id": 1 }, "amount": 2 },
+    { "product": { "id": 3 }, "amount": 1 }
+  ]
+}
+```
+
+A API calcula `unitPrice`, `finalPrice`, `grossValue` e `netValue`. Não envie esses campos no create — eles são definidos pelo serviço.
+
+> Garanta que a tabela `ordered_item` exista no MySQL (veja o script SQL do projeto). Se a coluna de estoque ainda se chamar `stoque`, renomeie para `stock`.
+
 ---
 
 ## O que este projeto cobre hoje
 
 - CRUD de cliente, departamento, produto e pedido
+- Itens de pedido (`OrderedItem`) com cálculo de totais
+- Validação de estoque e baixa/devolução ao criar/excluir pedido
 - Validação básica nos services (`400` / `404`)
 - Relacionamentos JPA
 - Credenciais via variáveis de ambiente
@@ -197,7 +230,7 @@ Content-Type: application/json
 
 ## O que ainda não tem (próximos passos)
 
-- [ ] Entidade de item de pedido (`OrderedItem`) + cálculo de totais / estoque
+- [ ] Entidade `Address` (endereço do cliente)
 - [ ] DTOs, Bean Validation e `@ControllerAdvice`
 - [ ] Rotas padronizadas (tudo EN ou tudo PT)
 - [ ] Autenticação JWT / Spring Security (login)
@@ -212,9 +245,9 @@ Content-Type: application/json
 Use uma narrativa honesta — estudo com CRUD e camadas, não “plataforma completa”:
 
 > Backend Java | API REST de e-commerce em Spring Boot (projeto de estudo)  
-> Camadas Controller / Service / DAO, JPA e MySQL, com CRUD, validação básica e hash BCrypt de senha (sem exposição na API).  
+> Camadas Controller / Service / DAO, JPA e MySQL, hash BCrypt de senha e criação de pedido com itens, cálculo de valores e controle de estoque.  
 > Repo: https://github.com/mfjaconis/ecommerce-api-springboot  
-> Próximo: itens de pedido, autenticação JWT e testes.
+> Próximo: autenticação JWT e testes.
 
 ---
 

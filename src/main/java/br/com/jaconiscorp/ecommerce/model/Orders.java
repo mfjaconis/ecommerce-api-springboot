@@ -5,36 +5,47 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name="orders")
-@JsonPropertyOrder({"id", "status","orderDate", "grossValue", "netValue", "discount", "customer_id"})
+@Table(name = "orders")
+@JsonPropertyOrder({"id", "status", "orderDate", "grossValue", "netValue", "discount", "customer", "items"})
 public class Orders {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="id")
+    @Column(name = "id")
     private Integer id;
 
-    @Column(name="status", length = 10, nullable = false)
+    @Column(name = "status", length = 10, nullable = false)
     private String status;
 
-    @Column(name="order_date")
+    @Column(name = "order_date")
     private LocalDate orderDate;
 
-    @Column(name="gross_value")
+    @Column(name = "gross_value")
     private Double grossValue;
 
-    @Column(name="net_value")
+    @Column(name = "net_value")
     private Double netValue;
 
-    @Column(name="discount")
+    @Column(name = "discount")
     private Double discount;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="customer_id")
-    @JsonIgnoreProperties("orders")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "customer_id", nullable = false)
+    @JsonIgnoreProperties({"orders"})
     private Customer customer;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties("order")
+    private List<OrderedItem> items = new ArrayList<>();
+
+    public void addItem(OrderedItem item) {
+        items.add(item);
+        item.setOrder(this);
+    }
 
     public Integer getId() {
         return id;
@@ -92,5 +103,11 @@ public class Orders {
         this.customer = customer;
     }
 
+    public List<OrderedItem> getItems() {
+        return items;
+    }
 
+    public void setItems(List<OrderedItem> items) {
+        this.items = items;
+    }
 }
